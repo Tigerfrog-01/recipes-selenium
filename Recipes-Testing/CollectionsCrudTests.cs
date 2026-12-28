@@ -49,7 +49,66 @@ public sealed class CollectionsCrudTests : IDisposable
             var updatedName = $"{name} Edited";
             const string description = "Created by Selenium test";
             const string updatedDescription = "Updated by Selenium test";
+
+             RegisterAndLogin($"col_{randomNumber}", email, password);
+
+             _driver.Navigate().GoToUrl($"{BaseUrl}/collections");
+            _wait.Until(d => d.Url.Contains("/collections", StringComparison.OrdinalIgnoreCase));
+            Pause();
+
+              RegisterAndLogin($"col_{randomNumber}", email, password);
+
             
+            _driver.Navigate().GoToUrl($"{BaseUrl}/collections");
+            _wait.Until(d => d.Url.Contains("/collections", StringComparison.OrdinalIgnoreCase));
+            Pause();
+
+            // CREATE AREA
+            var newBtn = _wait.Until(d =>
+                d.FindElements(By.CssSelector("#newCollectionButton, #newCollectionBtn, [data-testid='new-collection'], button"))
+                    .FirstOrDefault(el => el.Displayed && el.Text.Contains("New collection", StringComparison.OrdinalIgnoreCase)));
+            Assert.NotNull(newBtn);
+            ClickElement(newBtn!);
+            Pause();
+
+            SubmitCollectionForm(name, description);
+            Pause();
+
+            // READ AREA
+            OpenCollectionItem(name);
+            Pause();
+
+            var bodyText = _driver.FindElement(By.TagName("body")).Text;
+            Assert.Contains(name, bodyText);
+
+            // UPDATE AREA
+            var editBtn = WaitForActionButton("editCollectionButton", "edit-collection", "Edit", "Update");
+            ClickElement(editBtn);
+            Pause();
+
+            SubmitCollectionForm(updatedName, updatedDescription);
+         
+            _wait.Until(d => d.FindElements(By.Id("collectionDetailsName")).Any(e => e.Text.Trim() == updatedName));
+            Pause();
+
+        
+            _driver.Navigate().Refresh();
+            Pause();
+
+            OpenCollectionItem(updatedName);
+            Pause();
+
+            var updatedBodyText = _driver.FindElement(By.TagName("body")).Text;
+            Assert.Contains(updatedName, updatedBodyText);
+
+            // DELETE AREA
+            var deleteBtn = WaitForActionButton("deleteCollectionButton", "delete-collection", "Delete", "Remove");
+            ClickElement(deleteBtn);
+            AcceptAlertIfPresent();
+            Pause();
+
+            _wait.Until(d => FindCollectionItem(d, updatedName) is null);
+
 
      });
     }
