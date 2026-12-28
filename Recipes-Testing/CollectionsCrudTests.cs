@@ -243,6 +243,67 @@ public sealed class CollectionsCrudTests : IDisposable
         }
     }
 
+     private void ClickElement(IWebElement element)
+    {
+        ((IJavaScriptExecutor)_driver).ExecuteScript("arguments[0].scrollIntoView({block:'center'});", element);
+        try
+        {
+            element.Click();
+        }
+        catch (ElementClickInterceptedException)
+        {
+            ((IJavaScriptExecutor)_driver).ExecuteScript("arguments[0].click();", element);
+        }
+    }
+
+    private void AcceptAlertIfPresent()
+    {
+        try
+        {
+            _driver.SwitchTo().Alert().Accept();
+        }
+        catch (NoAlertPresentException)
+        {
+         
+        }
+    }
+
+    private void Pause()
+    {
+        if (StepDelayMs > 0)
+        {
+            Thread.Sleep(StepDelayMs);
+        }
+    }
+
+    private void RunWithDiagnostics(string testName, Action testBody)
+    {
+        try
+        {
+            testBody();
+        }
+        catch
+        {
+            try
+            {
+                if (_driver is ITakesScreenshot ts)
+                {
+                    var file = Path.Combine(
+                        AppContext.BaseDirectory,
+                        $"{testName}_{DateTimeOffset.UtcNow.ToUnixTimeSeconds()}.png");
+                    ts.GetScreenshot().SaveAsFile(file);
+                    Console.WriteLine($"Saved failure screenshot: {file}");
+                }
+            }
+            catch
+            {
+                
+            }
+
+            Console.WriteLine($"[{testName}] failed at URL: {_driver.Url}");
+            throw;
+        }
+    }
 
 
 }
