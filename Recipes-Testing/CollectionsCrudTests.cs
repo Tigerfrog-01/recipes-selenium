@@ -112,4 +112,61 @@ public sealed class CollectionsCrudTests : IDisposable
 
      });
     }
+
+    private static IWebElement? FindCollectionItem(IWebDriver driver, string name)
+    {
+        return driver.FindElements(By.CssSelector("[data-testid='collection-item-button']"))
+            .FirstOrDefault(el =>
+                el.Displayed && el.Text.Trim().Equals(name, StringComparison.OrdinalIgnoreCase));
+    }
+
+    private void OpenCollectionItem(string name)
+    {
+        var button = _wait.Until(d => FindCollectionItem(d, name));
+        Assert.NotNull(button);
+        ClickElement(button!);
+
+        _wait.Until(d =>
+        {
+            var detailsName = d.FindElements(By.Id("collectionDetailsName")).FirstOrDefault();
+            return detailsName is not null &&
+                   detailsName.Displayed &&
+                   detailsName.Text.Trim().Equals(name, StringComparison.OrdinalIgnoreCase);
+        });
+    }
+
+    private IWebElement WaitForActionButton(string id, string testId, params string[] labels)
+    {
+        try
+        {
+            return _wait.Until(d =>
+            {
+                var byId = d.FindElements(By.CssSelector($"#{id}, [data-testid='{testId}']"))
+                    .FirstOrDefault(el => el.Displayed && el.Enabled);
+                if (byId is not null)
+                {
+                    return byId;
+                }
+
+                return d.FindElements(By.TagName("button"))
+                    .FirstOrDefault(el =>
+                        el.Displayed &&
+                        el.Enabled &&
+                        labels.Any(label =>
+                            el.Text.Trim().Equals(label, StringComparison.OrdinalIgnoreCase) ||
+                            el.Text.Contains(label, StringComparison.OrdinalIgnoreCase)));
+            })!;
+        }
+        catch
+        {
+            var visibleButtons = _driver.FindElements(By.TagName("button"))
+                .Where(b => b.Displayed)
+                .Select(b => b.Text.Trim());
+            Console.WriteLine($"Visible buttons: {string.Join(" | ", visibleButtons)}");
+            throw;
+        }
+    }
+
+
+
 }
