@@ -1,3 +1,12 @@
+using System;
+using System.IO;
+using System.Linq;
+using System.Threading;
+using OpenQA.Selenium;
+using OpenQA.Selenium.Firefox;
+using OpenQA.Selenium.Support.UI;
+using Xunit;
+
 namespace Recipes_Testing;
 
 public sealed class CollectionsCrudTests : IDisposable
@@ -37,7 +46,6 @@ public sealed class CollectionsCrudTests : IDisposable
     }
 
      [Fact]
- [Fact]
     public void Collection_CreateReadUpdateDelete_PersistsAcrossReload()
     {
         RunWithDiagnostics(nameof(Collection_CreateReadUpdateDelete_PersistsAcrossReload), () =>
@@ -53,13 +61,6 @@ public sealed class CollectionsCrudTests : IDisposable
              RegisterAndLogin($"col_{randomNumber}", email, password);
 
              _driver.Navigate().GoToUrl($"{BaseUrl}/collections");
-            _wait.Until(d => d.Url.Contains("/collections", StringComparison.OrdinalIgnoreCase));
-            Pause();
-
-              RegisterAndLogin($"col_{randomNumber}", email, password);
-
-            
-            _driver.Navigate().GoToUrl($"{BaseUrl}/collections");
             _wait.Until(d => d.Url.Contains("/collections", StringComparison.OrdinalIgnoreCase));
             Pause();
 
