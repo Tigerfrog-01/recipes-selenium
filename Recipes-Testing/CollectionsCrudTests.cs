@@ -24,5 +24,33 @@ public sealed class CollectionsCrudTests : IDisposable
         _wait = new WebDriverWait(_driver, TimeSpan.FromSeconds(10));
     }
 
+      public void Dispose()
+    {
+        try
+        {
+            _driver.Quit();
+        }
+        catch
+        {
+            
+        }
+    }
 
+     [Fact]
+ [Fact]
+    public void Collection_CreateReadUpdateDelete_PersistsAcrossReload()
+    {
+        RunWithDiagnostics(nameof(Collection_CreateReadUpdateDelete_PersistsAcrossReload), () =>
+        {
+            var randomNumber = Random.Shared.Next(100000, 1000000);
+            var email = $"col_{randomNumber}@example.com";
+            const string password = "TestPass123!";
+            var name = $"Test Collection {randomNumber}";
+            var updatedName = $"{name} Edited";
+            const string description = "Created by Selenium test";
+            const string updatedDescription = "Updated by Selenium test";
+            
+
+     });
+    }
 }
