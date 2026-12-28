@@ -167,6 +167,82 @@ public sealed class CollectionsCrudTests : IDisposable
         }
     }
 
+    private void SubmitCollectionForm(string name, string description)
+    {
+        var nameInput = _wait.Until(d =>
+            d.FindElements(By.CssSelector("#collectionName, [name='name'], input[type='text']"))
+                .FirstOrDefault(el => el.Displayed));
+        Assert.NotNull(nameInput);
+        nameInput!.Clear();
+        nameInput.SendKeys(name);
+
+        var descInput = _driver.FindElements(By.CssSelector(
+            "#collectionDescription, [name='description'], textarea"))
+            .FirstOrDefault(el => el.Displayed);
+        if (descInput is not null)
+        {
+            descInput.Clear();
+            descInput.SendKeys(description);
+        }
+
+        var saveBtn = _driver.FindElements(By.CssSelector("#saveCollectionBtn, button[type='submit'], button"))
+            .FirstOrDefault(el =>
+                el.Displayed &&
+                (el.Text.Contains("Save", StringComparison.OrdinalIgnoreCase) ||
+                 el.Text.Contains("Create", StringComparison.OrdinalIgnoreCase) ||
+                 el.Text.Contains("Update", StringComparison.OrdinalIgnoreCase)));
+        Assert.NotNull(saveBtn);
+        ClickElement(saveBtn!);
+    }
+
+    private void RegisterAndLogin(string userName, string email, string password)
+    {
+        _driver.Navigate().GoToUrl($"{BaseUrl}/register");
+        Pause();
+
+        var userInput = _wait.Until(d =>
+            d.FindElements(By.CssSelector("#UserName, #username, input[name='UserName'], input[name='username']"))
+                .FirstOrDefault(el => el.Displayed));
+        Assert.NotNull(userInput);
+        userInput!.Clear();
+        userInput.SendKeys(userName);
+
+        var emailInput = _driver.FindElement(By.CssSelector("input[type='email']"));
+        emailInput.Clear();
+        emailInput.SendKeys(email);
+
+        var passwordInputs = _driver.FindElements(By.CssSelector("input[type='password']"));
+        passwordInputs[0].Clear();
+        passwordInputs[0].SendKeys(password);
+        if (passwordInputs.Count > 1)
+        {
+            passwordInputs[1].Clear();
+            passwordInputs[1].SendKeys(password);
+        }
+
+        ClickElement(_driver.FindElement(By.CssSelector("button[type='submit']")));
+        _wait.Until(d =>
+            d.Url.Contains("/login", StringComparison.OrdinalIgnoreCase) ||
+            d.Url.Contains("/recipes", StringComparison.OrdinalIgnoreCase) ||
+            d.Url.Contains("/collections", StringComparison.OrdinalIgnoreCase));
+        Pause();
+
+        if (_driver.Url.Contains("/login", StringComparison.OrdinalIgnoreCase))
+        {
+            var loginEmail = _wait.Until(d => d.FindElement(By.CssSelector("input[type='email']")));
+            loginEmail.Clear();
+            loginEmail.SendKeys(email);
+
+            var loginPass = _driver.FindElement(By.CssSelector("input[type='password']"));
+            loginPass.Clear();
+            loginPass.SendKeys(password);
+
+            ClickElement(_driver.FindElement(By.CssSelector("button[type='submit']")));
+            _wait.Until(d => !d.Url.Contains("/login", StringComparison.OrdinalIgnoreCase));
+            Pause();
+        }
+    }
+
 
 
 }
